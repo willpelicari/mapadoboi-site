@@ -8,13 +8,16 @@
   var host = window.location.hostname
   var isLocal = host === 'localhost' || host === '127.0.0.1' || host === '[::1]'
   var debug = /[?&]ga_debug\b/.test(window.location.search)
+  // A browser driven by a program (headless Chrome, Puppeteer, Selenium) says so in navigator.webdriver, and some
+  // crawlers that pass for desktop Chrome do: on 2026-12-09 one in China opened a cut page per "user" and left after 0s.
+  var isBot = navigator.webdriver === true || /HeadlessChrome|PhantomJS/.test(navigator.userAgent)
 
   window.dataLayer = window.dataLayer || []
   window.gtag = function () {
     window.dataLayer.push(arguments)
   }
-  // On a dev machine keep a no-op gtag, so callers never break.
-  if (isLocal && !debug) {
+  // On a dev machine, and for a bot, keep a no-op gtag, so callers never break.
+  if ((isLocal && !debug) || isBot) {
     window.gtag = function () {}
     return
   }
